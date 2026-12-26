@@ -1,1 +1,33 @@
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dynamic Store</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Dynamic Store</h1>
+    <p>Cart items: <span id="cart-count">0</span></p>
+  </header>
+  <main>
+    <div id="error-banner" role="alert" hidden></div>
+    <section aria-label="Filters">
+      <label for="search">Search products</label>
+      <input type="search" id="search" placeholder="Type to search">
+      <label for="sort">Sort by</label>
+      <select id="sort">
+        <option value="default">Default</option>
+        <option value="price-asc">Price: low to high</option>
+        <option value="price-desc">Price: high to low</option>
+        <option value="title">Name A to Z</option>
+      </select>
+      <div id="tabs" role="group" aria-label="Categories"></div>
+    </section>
+    <p id="status" aria-live="polite"></p>
+    <section id="product-list" aria-label="Products"></section>
+  </main>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
