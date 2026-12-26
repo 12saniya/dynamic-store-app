@@ -1,16 +1,7 @@
-const BASE_URL = "https://fakestoreapi.com";
-async function request(path) {
-  const response = await fetch(BASE_URL + path);
+async function fetchProducts() {
+  const response = await fetch("https://fakestoreapi.com/products");
   if (!response.ok) {
-    throw new Error("Request failed with status " + response.status);
+    throw new Error("Request failed: " + response.status);
   }
-  return response.json();
-}
-
-export function getProducts() {
-  return request("/products");
-}
-
-export function getCategories() {
-  return request("/products/categories");
+  return await response.json();
 }
