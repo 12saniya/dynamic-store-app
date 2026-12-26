@@ -1,65 +1,90 @@
-import { getProducts, getCategories } from "./api.js";
-const listEl = document.getElementById("product-list");
-const tabsEl = document.getElementById("tabs");
-const searchEl = document.getElementById("search");
-const sortEl = document.getElementById("sort");
-const statusEl = document.getElementById("status");
-const errorEl = document.getElementById("error-banner");
-const cartCountEl = document.getElementById("cart-count");
-function loadCart() {
-  try {
-    return JSON.parse(localStorage.getItem("cart")) || [];
-  } catch (error) {
-    return [];
-  }
+const $ = (id) => document.getElementById(id);
+const state = { products: [], category: "all", search: "", sort: "", cart: [] };
+
+try {
+  state.cart = JSON.parse(localStorage.getItem("cart")) || [];
+} catch (e) {
+  state.cart = [];
 }
-const state = { products: [], category: "all", search: "", sort: "default", cart: loadCart() };
+
+function make(tag, text) {
+  const el = document.createElement(tag);
+  if (text) el.textContent = text;
+  return el;
+}
+
+function showCart() {
+  const total = state.cart.reduce((sum, item) => sum + item.price, 0);
+  $("cart").textContent = "Cart: " + state.cart.length + " items, $" + total.toFixed(2);
+}
+
 function saveCart() {
   localStorage.setItem("cart", JSON.stringify(state.cart));
-  cartCountEl.textContent = state.cart.length;
+  showCart();
 }
-function showError(message) {
-  errorEl.textContent = message;
-  errorEl.hidden = false;
-}
-function showSkeletons() {
-  listEl.innerHTML = "";
-  for (let i = 0; i < 6; i++) {
-    const card = document.createElement("div");
-    card.className = "card skeleton";
-    listEl.appendChild(card);
-  }
-}
-function getVisibleProducts() {
-  const items = state.products.filter(function (p) {
-    const matchesCategory = state.category === "all" || p.category === state.category;
-    const matchesSearch = p.title.toLowerCase().includes(state.search.toLowerCase());
-    return matchesCategory && matchesSearch;
-  });
-  if (state.sort === "price-asc") items.sort((a, b) => a.price - b.price);
-  if (state.sort === "price-desc") items.sort((a, b) => b.price - a.price);
-  if (state.sort === "title") items.sort((a, b) => a.title.localeCompare(b.title));
-  return items;
-}
-function addToCart(product) {
-  state.cart.push({ id: product.id, title: product.title, price: product.price });
-  saveCart();
-}
+
 function render() {
-  const items = getVisibleProducts();
-  listEl.innerHTML = "";
-  statusEl.textContent = items.length + " products found";
-  items.forEach(function (p) {
-    const card = document.createElement("article");
+  const items = state.products.filter((p) =>
+    (state.category === "all" || p.category === state.category) &&
+    p.title.toLowerCase().includes(state.search));
+  if (state.sort === "low") items.sort((a, b) => a.price - b.price);
+  if (state.sort === "high") items.sort((a, b) => b.price - a.price);
+
+  $("list").innerHTML = "";
+  $("status").textContent = items.length + " products found";
+  items.forEach((p) => {
+    const card = make("article");
     card.className = "card";
-    const img = document.createElement("img");
+    const img = make("img");
     img.src = p.image;
     img.alt = p.title;
-    img.loading = "lazy";
-    const title = document.createElement("h2");
-    title.textContent = p.title;
-    const price = document.createElement("p");
-    price.textContent = "$" + p.price.toFixed(2);
-    const button = document.createElement("button");
+    const button = make("button", "Add to cart");
     button.type = "button";
-    button.textContent = "Add to car
+    button.onclick = () => {
+      state.cart.push({ id: p.id, price: p.price });
+      saveCart();
+    };
+    card.append(img, make("h2", p.title), make("p", "$" + p.price.toFixed(2)), button);
+    $("list").append(card);
+  });
+}
+
+function renderTabs() {
+  const names = ["all", ...new Set(state.products.map((p) => p.category))];
+  $("tabs").innerHTML = "";
+  names.forEach((name) => {
+    const tab = make("button", name);
+    tab.type = "button";
+    if (name === state.category) tab.className = "active";
+    tab.onclick = () => {
+      state.category = name;
+      renderTabs();
+      render();
+    };
+    $("tabs").append(tab);
+  });
+}
+
+async function load() {
+  $("error").hidden = true;
+  $("status").textContent = "Loading...";
+  $("list").innerHTML = '<div class="skeleton"></div>'.repeat(8);
+  try {
+    state.products = await fetchProducts();
+    renderTabs();
+    render();
+  } catch (e) {
+    console.error(e);
+    $("list").innerHTML = "";
+    $("status").textContent = "";
+    $("error").hidden = false;
+  }
+}
+
+$("search").oninput = (e) => { state.search = e.target.value.toLowerCase(); render(); };
+$("sort").onchange = (e) => { state.sort = e.target.value; render(); };
+$("retry").onclick = load;
+$("clear").onclick = () => { state.cart = []; saveCart(); };
+
+showCart();
+load();
