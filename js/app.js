@@ -1,5 +1,4 @@
 import { getProducts, getCategories } from "./api.js";
-
 const listEl = document.getElementById("product-list");
 const tabsEl = document.getElementById("tabs");
 const searchEl = document.getElementById("search");
@@ -7,7 +6,6 @@ const sortEl = document.getElementById("sort");
 const statusEl = document.getElementById("status");
 const errorEl = document.getElementById("error-banner");
 const cartCountEl = document.getElementById("cart-count");
-
 function loadCart() {
   try {
     return JSON.parse(localStorage.getItem("cart")) || [];
@@ -15,19 +13,15 @@ function loadCart() {
     return [];
   }
 }
-
 const state = { products: [], category: "all", search: "", sort: "default", cart: loadCart() };
-
 function saveCart() {
   localStorage.setItem("cart", JSON.stringify(state.cart));
   cartCountEl.textContent = state.cart.length;
 }
-
 function showError(message) {
   errorEl.textContent = message;
   errorEl.hidden = false;
 }
-
 function showSkeletons() {
   listEl.innerHTML = "";
   for (let i = 0; i < 6; i++) {
@@ -36,7 +30,6 @@ function showSkeletons() {
     listEl.appendChild(card);
   }
 }
-
 function getVisibleProducts() {
   const items = state.products.filter(function (p) {
     const matchesCategory = state.category === "all" || p.category === state.category;
@@ -48,12 +41,10 @@ function getVisibleProducts() {
   if (state.sort === "title") items.sort((a, b) => a.title.localeCompare(b.title));
   return items;
 }
-
 function addToCart(product) {
   state.cart.push({ id: product.id, title: product.title, price: product.price });
   saveCart();
 }
-
 function render() {
   const items = getVisibleProducts();
   listEl.innerHTML = "";
